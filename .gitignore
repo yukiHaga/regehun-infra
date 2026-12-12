@@ -1,0 +1,23 @@
+# ローカルの .terraform ディレクトリ
+**/.terraform/*
+
+# .tfstate ファイル（バックアップ含む）
+*.tfstate
+*.tfstate.*
+
+# 変数ファイル（機密情報を含みやすいため）
+*.tfvars
+*.tfvars.json
+
+# プランファイル
+*.tfplan
+
+# クラッシュログ
+crash.log
+crash.*.log
+
+# 機密情報を含む可能性があるオーバーライドファイル
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
