@@ -47,3 +47,25 @@ module "ecs" {
   secret_key_base_ssm_arn = data.aws_ssm_parameter.secret_key_base.arn
 }
 
+module "cdn" {
+  source = "../../modules/cdn"
+
+  providers = {
+    aws.virginia = aws.virginia
+  }
+
+  project = "regehun"
+  env     = "dev"
+
+  front_domain_name = "dev.regex-hunting.com"
+  api_domain_name   = "dev-api.regex-hunting.com"
+
+  # storage モジュールからの出力（変数名は modules/storage/outputs.tf に合わせてください）
+  front_bucket_id                   = module.storage.front_bucket_id
+  front_bucket_arn                  = module.storage.front_bucket_arn
+  front_bucket_regional_domain_name = module.storage.front_bucket_regional_domain_name
+
+  # ecs モジュールからの出力
+  alb_dns_name = module.ecs.alb_dns_name
+  alb_zone_id  = module.ecs.alb_zone_id
+}
