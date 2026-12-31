@@ -45,6 +45,7 @@ module "ecs" {
   db_username             = "admin"
   db_password_ssm_arn     = module.database.db_password_ssm_arn
   secret_key_base_ssm_arn = data.aws_ssm_parameter.secret_key_base.arn
+  my_ipv4_list = var.my_ipv4_list
 }
 
 module "cdn" {
@@ -68,4 +69,5 @@ module "cdn" {
   # ecs モジュールからの出力
   alb_dns_name = module.ecs.alb_dns_name
   alb_zone_id  = module.ecs.alb_zone_id
+  my_ipv4_list = var.my_ipv4_list
 }

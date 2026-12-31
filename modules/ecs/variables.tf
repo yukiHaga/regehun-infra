@@ -91,3 +91,8 @@ variable "ec2_instance_type" {
   description = "ECSホスト用EC2インスタンスタイプ"
   default     = "t4g.small"
 }
+
+variable "my_ipv4_list" {
+  type    = list(string)
+  default = []
+}

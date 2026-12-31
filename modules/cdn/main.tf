@@ -48,6 +48,35 @@ resource "aws_cloudfront_origin_access_control" "front" {
   signing_protocol                  = "sigv4"
 }
 
+# IP制限用の CloudFront Function
+resource "aws_cloudfront_function" "ip_restriction" {
+  name    = "dev-ip-restriction"
+  runtime = "cloudfront-js-2.0"
+  comment = "Allow only my IP addresses"
+  publish = true
+
+  code = <<-EOF
+    function handler(event) {
+      var request = event.request;
+      var clientIP = event.viewer.ip;
+      var allowedIPs = ${jsonencode(var.my_ipv4_list)};
+
+      if (!allowedIPs.includes(clientIP)) {
+        return {
+          statusCode: 403,
+          statusDescription: "Forbidden",
+          headers: {
+            "content-type": { value: "text/plain" }
+          },
+          body: "Access Denied"
+        };
+      }
+
+      return request;
+    }
+  EOF
+}
+
 resource "aws_cloudfront_distribution" "front" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -68,6 +97,14 @@ resource "aws_cloudfront_distribution" "front" {
     viewer_protocol_policy = "redirect-to-https"
     compress               = true
     cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
+
+    dynamic "function_association" {
+      for_each = length(var.my_ipv4_list) > 0 ? [1] : []
+      content {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.ip_restriction.arn
+      }
+    }
   }
 
   # SPAルーティング対応（403/404をindex.htmlの200に変換）

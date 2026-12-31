@@ -42,3 +42,9 @@ variable "alb_zone_id" {
   type        = string
   description = "ALBのホストゾーンID"
 }
+
+variable "my_ipv4_list" {
+  type    = list(string)
+  default = []
+}
+
