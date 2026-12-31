@@ -357,7 +357,7 @@ resource "aws_ecs_task_definition" "api" {
       ]
 
       environment = [
-        { name = "RAILS_ENV", value = "production" },
+        { name = "RAILS_ENV", value = "dev" },
         { name = "RAILS_LOG_TO_STDOUT", value = "true" },
         { name = "DB_HOST", value = var.db_endpoint },
         { name = "DB_NAME", value = var.db_name },
